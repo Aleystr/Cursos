@@ -1,10 +1,13 @@
 package br.com.aleystr.algatransito.api.controller;
 
+import br.com.aleystr.algatransito.domain.exception.NegocioException;
 import br.com.aleystr.algatransito.domain.model.Proprietario;
 import br.com.aleystr.algatransito.domain.repository.ProprietarioRepository;
+import br.com.aleystr.algatransito.domain.service.RegistroProprietarioService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -19,7 +22,7 @@ import java.util.Optional;
 @RestController
 public class ProprietarioController {
 
-
+    private RegistroProprietarioService registroProprietarioService;
     private final ProprietarioRepository proprietarioRepository;
 
     @GetMapping("/proprietarios")
@@ -37,18 +40,18 @@ public class ProprietarioController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Proprietario adicionar(@RequestBody Proprietario proprietario){
-        return proprietarioRepository.save(proprietario);
+    public Proprietario adicionar(@Valid @RequestBody Proprietario proprietario){
+        return registroProprietarioService.salvar(proprietario);
     }
 
     @PutMapping("/proprietarios/{proprietarioId}")
-    public ResponseEntity<Proprietario> atualizar (@PathVariable Long proprietarioId,
+    public ResponseEntity<Proprietario> atualizar (@Valid  @PathVariable Long proprietarioId,
                                                    @RequestBody Proprietario proprietario) {
         if (!proprietarioRepository.existsById(proprietarioId)) {
             return  ResponseEntity.notFound().build();
         }
         proprietario.setId(proprietarioId);
-        Proprietario proprietarioAtualizado =  proprietarioRepository.save(proprietario);
+        Proprietario proprietarioAtualizado = registroProprietarioService.salvar(proprietario);
 
         return ResponseEntity.ok(proprietarioAtualizado);
     }
@@ -58,7 +61,12 @@ public class ProprietarioController {
         if (!proprietarioRepository.existsById(proprietarioId)) {
             return ResponseEntity.notFound().build();
         }
-        proprietarioRepository.deleteById(proprietarioId);
+        registroProprietarioService.excluir(proprietarioId);
         return ResponseEntity.noContent().build();
+    }
+
+    @ExceptionHandler
+    public ResponseEntity<String> capturar (NegocioException e){
+        return  ResponseEntity.badRequest().body(e.getMessage());
     }
 }
