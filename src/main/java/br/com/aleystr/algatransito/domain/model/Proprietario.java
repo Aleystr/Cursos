@@ -1,6 +1,8 @@
 package br.com.aleystr.algatransito.domain.model;
 
+import br.com.aleystr.algatransito.domain.validation.ValidationGroups;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -11,6 +13,7 @@ import lombok.Setter;
 @Entity
 public class Proprietario {
 
+    @NotNull(groups = ValidationGroups.ProprietarioId.class)
     @EqualsAndHashCode.Include
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

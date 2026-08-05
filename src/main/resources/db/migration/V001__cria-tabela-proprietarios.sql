@@ -7,3 +7,4 @@ CREATE TABLE proprietario (
 
 ALTER TABLE proprietario
     ADD CONSTRAINT uk_proprietario UNIQUE (email);
+

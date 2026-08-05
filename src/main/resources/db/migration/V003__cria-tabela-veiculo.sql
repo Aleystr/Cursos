@@ -6,7 +6,7 @@ create table veiculo (
     placa varchar(7) not null,
     status varchar(20) not null,
     data_cadastro TIMESTAMP not null default CURRENT_TIMESTAMP,
-    data_apreensao TIMESTAMP DEFAULT current_timestamp
+    data_apreensao TIMESTAMP
 );
 
 alter table veiculo add constraint fk_veiculo_proprietario

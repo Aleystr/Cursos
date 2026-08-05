@@ -1,9 +1,11 @@
 package br.com.aleystr.algatransito.api.controller;
 
 
+import br.com.aleystr.algatransito.domain.exception.NegocioException;
 import br.com.aleystr.algatransito.domain.model.Veiculo;
 import br.com.aleystr.algatransito.domain.repository.VeiculoRepository;
 import br.com.aleystr.algatransito.domain.service.RegistroVeiculoService;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -34,7 +36,12 @@ public class VeiculoController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Veiculo cadastrar (@RequestBody Veiculo veiculo) {
+    public Veiculo cadastrar (@Valid @RequestBody Veiculo veiculo) {
         return registroVeiculoService.cadastrar(veiculo);
+    }
+
+    @ExceptionHandler(NegocioException.class)
+    public ResponseEntity<String> capturar (NegocioException e){
+        return  ResponseEntity.badRequest().body(e.getMessage());
     }
 }
